@@ -51,13 +51,11 @@
 
 .main {
   display: flex;
-
 }
 
 .menu {
   display: flex;
   width: 150px;
-  height: 400px;
   align-items: center;
   background-color: aqua;
 }
@@ -66,10 +64,17 @@
   display: flex;
   width: 100%;
   height: 100%;
-  flex-wrap: wrap;
+  flex-direction: column;
   background-color: blue;
-  max-width: 220px;
+}
 
+.top-area {
+  display: flex;
+  height: 70px;
+}
+
+.bottom-area {
+  display: flex;
 }
 
 .square-field {
@@ -85,7 +90,7 @@
   background-color: forestgreen;
 }
 
-.left-panel{
+.left-panel {
   display: flex;
   order: 2;
   flex-direction: column;
@@ -95,7 +100,8 @@
 .game-field {
   display: flex;
   flex-wrap: wrap;
-  max-width: 150px;
+  flex-direction: column;
+  /* max-width: 300px; */
   order: 3;
   background-color: honeydew;
 }
@@ -116,10 +122,13 @@
   border: 1px solid black;
 }
 
-.field-Items {
+.row-Items {
   display: block;
   width: 30px;
   height: 30px;
   border: 1px solid black;
 }
 
+.row-field {
+  display: flex;
+}

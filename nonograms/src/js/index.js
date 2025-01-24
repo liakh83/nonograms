@@ -28,13 +28,22 @@ const menu = createItem("div", "menu");
 const mainArea = createItem("div", "main-area");
 main.append(menu, mainArea);
 
+const topArea = createItem("div", "top-area");
+const bottomArea = createItem("div", "bottom-area");
+mainArea.append(topArea, bottomArea);
+
 // Create field for puzzle
 const squareField = createItem("div", "square-field");
 const leftPanel = createItem("div", "left-panel");
 const topPanel = createItem("div", "top-panel");
 const gameField = createItem("div", "game-field");
 
-mainArea.append(squareField, topPanel, leftPanel, gameField);
+topArea.append(squareField, topPanel);
+bottomArea.append(leftPanel, gameField);
+
+const easy = 5;
+const medium = 10;
+// const hard = 15;
 
 function createElementField(level, classELem) {
   let elements = [];
@@ -44,11 +53,26 @@ function createElementField(level, classELem) {
   }
   return elements;
 }
-const topColumns = createElementField(5, "column");
+const topColumns = createElementField(easy, "column");
 topPanel.append(...topColumns);
 
-const leftRow = createElementField(5, "row");
+const leftRow = createElementField(easy, "row");
 leftPanel.append(...leftRow);
 
-const fieldItems = createElementField(25, 'field-Items')
-gameField.append(...fieldItems);
+function createMatrixField(row, column) {
+  for (let i = 0; i < row; i += 1) {
+    const rowField = createItem("div", "row-field");
+    for (let j = 0; j < column; j += 1) {
+      const newRowItems = createItem("div", "row-Items");
+      newRowItems.setAttribute("id", `${i}-${j}`);
+      rowField.append(newRowItems);
+    }
+    gameField.append(rowField);
+  }
+  return gameField;
+}
+
+createMatrixField(easy, easy);
+
+
+
