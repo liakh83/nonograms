@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+/* button {
+  all: unset;
+} */
+
 .light-made {
   --background-color: #fff;
   --text-color: #000;
@@ -15,6 +19,8 @@
 }
 
 .page {
+  display: flex;
+  flex-direction: row-reverse;
   background-color: var(--background-color);
   width: 100%;
   height: 100vh;
@@ -25,7 +31,6 @@
   flex-direction: column;
   align-items: center;
   margin: 0 auto;
-  max-width: 800px;
   background-color: var(--background-color);
 }
 
@@ -52,13 +57,16 @@
 .main {
   display: flex;
 }
-
+/* Menu */
 .menu {
   display: flex;
-  width: 150px;
+  margin: 60px 10px;
+  padding: 20px 10px;
+  flex-direction: column;
   align-items: center;
-  background-color: aqua;
 }
+
+
 
 .main-area {
   display: flex;
@@ -131,4 +139,23 @@
 
 .row-field {
   display: flex;
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 20px;
+  margin: 10px;
+  width: 150px;
+  flex-wrap: nowrap;
+  /* background-color: var(--background-color); */
+  /* border: 2px solid var(--text-color); */
+  border-radius: 20px;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--background-color);
+  }
 }
