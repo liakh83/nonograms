@@ -5,7 +5,6 @@ document.body.append(page);
 
 const container = createItem("div", "container");
 const menu = createItem("div", "menu");
-page.append(container, menu);
 
 const title = createItem("h1", "title", "Nonograms");
 container.append(title);
@@ -17,12 +16,13 @@ container.append(header);
 let chapter = "text";
 const description = createItem("span", "description", `${chapter}`);
 
+// Timer start game
 let time = "00 : 00";
 const timer = createItem("span", "timer", `${time}`);
 header.append(description, timer);
 
+// Main app field
 const main = createItem("div", "main");
-
 const mainArea = createItem("div", "main-area");
 
 container.append(main);
@@ -77,7 +77,7 @@ createMatrixField(easy, easy);
 
 // Menu Buttons
 const nameBtn = [
-  "Level",
+  "level",
   "Random game",
   "Score",
   "Save game",
@@ -93,4 +93,83 @@ const menuBtn = nameBtn.map((item) => {
   return button;
 });
 
+// Game difficulty level buttons and modal
+const modalBackground = createItem("div", "modal-background");
+modalBackground.classList.add("none");
+const modalContainer = createItem("div", "modal-container");
+const modalTittle = createItem("h2", "title-2", "Select level and picture");
+const levelContainer = createItem("div", "level-container");
+const buttonClose = createItem("button", "button");
+buttonClose.classList.add("button-close");
+
+const btnLevel = ["5 X 5", "10 X 10", "15 X 15"];
+const btnClass = ["easy", "medium", "hard"];
+
+const listEasy = ["Smile", "Dog", "Airplane", "Zorro", "Cross"];
+const listMedium = ["Clown", "Leaf", "Tree", "Cherry", "Music"];
+const listHard = ["Pelican", "Yoga", "Flower", "Mouse", "Duck"];
+
+// Create level selection buttons
+const levelGame = btnLevel.map((item, index) => {
+  const button = createItem("button", "button", item);
+  if (btnClass[index] === "easy") {
+    button.classList.add("button-active");
+  }
+  button.classList.add(btnClass[index], "button-levels");
+  return button;
+});
+
+// Add event handlers for level selection buttons
+levelGame.forEach((button) => {
+  button.addEventListener("click", () => {
+    levelGame.forEach((btn) => btn.classList.remove("button-active"));
+    button.classList.add("button-active");
+
+    let currentLevel = [];
+    if (button.classList.contains("easy")) {
+      currentLevel = listEasy;
+    } else if (button.classList.contains("medium")) {
+      currentLevel = listMedium;
+    } else if (button.classList.contains("hard")) {
+      currentLevel = listHard;
+    }
+    renderList(currentLevel);
+  });
+});
+
+// Open modal
+const levelBtn = menuBtn[0];
+levelBtn.addEventListener("click", () => {
+  modalBackground.classList.remove("none");
+});
+
+// Close modal
+buttonClose.addEventListener("click", () => {
+  modalBackground.classList.add("none");
+});
+
+const listContainer = createItem("ul", "list-container");
+
+function renderList(list) {
+  listContainer.innerHTML = "";
+  list.map((item) => {
+    const listItem = createItem("li", "list-item", item);
+    listItem.classList.add(item);
+    listItem.addEventListener('click', () => {
+      const items = document.querySelectorAll('.list-item')
+        items.forEach((item) => item.classList.remove('list-item-active'))
+        listItem.classList.add('list-item-active')
+    })
+    listContainer.append(listItem);
+  });
+}
+renderList(listEasy);
+
+// listContainer.append(...listPuzzles);
+
+levelContainer.append(...levelGame);
+modalContainer.append(modalTittle, levelContainer, buttonClose, listContainer);
+modalBackground.append(modalContainer);
+
 menu.append(...menuBtn);
+page.append(container, menu, modalBackground);
