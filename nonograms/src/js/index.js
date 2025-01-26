@@ -1,4 +1,5 @@
 import { createItem } from "./element.js";
+import { puzzles } from "./puzzles.js";
 
 const page = createItem("div", "page");
 document.body.append(page);
@@ -149,23 +150,26 @@ buttonClose.addEventListener("click", () => {
 });
 
 const listContainer = createItem("ul", "list-container");
-
+// Render list p
 function renderList(list) {
   listContainer.innerHTML = "";
   list.map((item) => {
     const listItem = createItem("li", "list-item", item);
     listItem.classList.add(item);
-    listItem.addEventListener('click', () => {
-      const items = document.querySelectorAll('.list-item')
-        items.forEach((item) => item.classList.remove('list-item-active'))
-        listItem.classList.add('list-item-active')
-    })
+    listItem.addEventListener("click", () => {
+      const items = document.querySelectorAll(".list-item");
+      items.forEach((item) => item.classList.remove("list-item-active"));
+      listItem.classList.add("list-item-active");
+      let puzzleName = listItem.textContent;
+      const puzzleData = puzzles[puzzleName];
+
+      console.log(`${puzzleName}`, puzzleData);
+    });
     listContainer.append(listItem);
   });
 }
-renderList(listEasy);
 
-// listContainer.append(...listPuzzles);
+renderList(listEasy);
 
 levelContainer.append(...levelGame);
 modalContainer.append(modalTittle, levelContainer, buttonClose, listContainer);
