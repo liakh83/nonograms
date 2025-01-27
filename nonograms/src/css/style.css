@@ -97,9 +97,8 @@
 }
 
 .square-field {
-  width: 70px;
-  height: 70px;
-  order: 1;
+  min-width: 70px;
+  min-height: 70px;
   background-color: brown;
 }
 
@@ -120,7 +119,6 @@
   display: flex;
   flex-wrap: wrap;
   flex-direction: column;
-  /* max-width: 300px; */
   order: 3;
   background-color: honeydew;
 }

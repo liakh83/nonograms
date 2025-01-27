@@ -150,10 +150,10 @@ buttonClose.addEventListener("click", () => {
 });
 
 const listContainer = createItem("ul", "list-container");
-// Render list p
+// Render list puzzle
 function renderList(list) {
   listContainer.innerHTML = "";
-  list.map((item) => {
+  list.forEach((item) => {
     const listItem = createItem("li", "list-item", item);
     listItem.classList.add(item);
     listItem.addEventListener("click", () => {
@@ -162,8 +162,8 @@ function renderList(list) {
       listItem.classList.add("list-item-active");
       let puzzleName = listItem.textContent;
       const puzzleData = puzzles[puzzleName];
-
-      console.log(`${puzzleName}`, puzzleData);
+      renderHints(puzzleData);
+      console.log(renderHints(puzzleData));
     });
     listContainer.append(listItem);
   });
@@ -177,3 +177,43 @@ modalBackground.append(modalContainer);
 
 menu.append(...menuBtn);
 page.append(container, menu, modalBackground);
+
+function renderHints(matrix) {
+  const topHints = [];
+  const leftHints = [];
+  // Hints for top panel
+  for (let j = 0; j < matrix[0].length; j += 1) {
+    let count = 0;
+    let hints = [];
+    for (let i = 0; i < matrix.length; i += 1) {
+      if (matrix[i][j] === 1) {
+        count += 1;
+      } else if (count > 0) {
+        hints.push(count);
+        count = 0;
+      }
+    }
+    if (count > 0) {
+      hints.push(count);
+    }
+    topHints.push(hints);
+  }
+  // Hints for left panel
+  for (let i = 0; i < matrix.length; i += 1) {
+    let count = 0;
+    let hints = [];
+    for (let j = 0; j < matrix[0].length; j += 1) {
+      if(matrix[i][j] === 1) {
+        count += 1;
+      } else if(count > 0) {
+        hints.push(count);
+        count = 0;
+      }
+    }
+    if(count > 0) {
+      hints.push(count);
+    }
+    leftHints.push(hints)
+  }
+  return {topHints, leftHints}
+}
