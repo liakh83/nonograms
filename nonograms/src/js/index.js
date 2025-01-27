@@ -13,7 +13,7 @@ container.append(title);
 const header = createItem("div", "header");
 container.append(header);
 
-// Name nanograms
+// Name puzzle
 let chapter = "text";
 const description = createItem("span", "description", `${chapter}`);
 
@@ -42,39 +42,9 @@ const gameField = createItem("div", "game-field");
 topArea.append(squareField, topPanel);
 bottomArea.append(leftPanel, gameField);
 
-const easy = 5;
-const medium = 10;
-const hard = 15;
-
-function createElementField(level, classELem) {
-  let elements = [];
-  for (let i = 0; i < level; i += 1) {
-    const newElement = createItem("div", `${classELem}`);
-    elements.push(newElement);
-  }
-  return elements;
-}
-const topColumns = createElementField(easy, "column");
-topPanel.append(...topColumns);
-
-const leftRow = createElementField(easy, "row");
-leftPanel.append(...leftRow);
-
-// Game field
-function createMatrixField(row, column) {
-  for (let i = 0; i < row; i += 1) {
-    const rowField = createItem("div", "row-field");
-    for (let j = 0; j < column; j += 1) {
-      const newRowItems = createItem("div", "row-Items");
-      newRowItems.setAttribute("id", `${i}-${j}`);
-      rowField.append(newRowItems);
-    }
-    gameField.append(rowField);
-  }
-  return gameField;
-}
-
-createMatrixField(easy, easy);
+let currentPuzzle = [];
+let userMatrix = [];
+let currentSize = 5;
 
 // Menu Buttons
 const nameBtn = [
@@ -134,6 +104,7 @@ levelGame.forEach((button) => {
     } else if (button.classList.contains("hard")) {
       currentLevel = listHard;
     }
+
     renderList(currentLevel);
   });
 });
@@ -150,6 +121,7 @@ buttonClose.addEventListener("click", () => {
 });
 
 const listContainer = createItem("ul", "list-container");
+
 // Render list puzzle
 function renderList(list) {
   listContainer.innerHTML = "";
@@ -161,15 +133,15 @@ function renderList(list) {
       items.forEach((item) => item.classList.remove("list-item-active"));
       listItem.classList.add("list-item-active");
       let puzzleName = listItem.textContent;
-      const puzzleData = puzzles[puzzleName];
-      renderHints(puzzleData);
-      console.log(renderHints(puzzleData));
+
+      updateGameField(puzzleName);
+      console.log(puzzleName);
     });
     listContainer.append(listItem);
   });
 }
-
-renderList(listEasy);
+updateGameField('Dog')
+renderList(listEasy, 5);
 
 levelContainer.append(...levelGame);
 modalContainer.append(modalTittle, levelContainer, buttonClose, listContainer);
@@ -203,17 +175,61 @@ function renderHints(matrix) {
     let count = 0;
     let hints = [];
     for (let j = 0; j < matrix[0].length; j += 1) {
-      if(matrix[i][j] === 1) {
+      if (matrix[i][j] === 1) {
         count += 1;
-      } else if(count > 0) {
+      } else if (count > 0) {
         hints.push(count);
         count = 0;
       }
     }
-    if(count > 0) {
+    if (count > 0) {
       hints.push(count);
     }
-    leftHints.push(hints)
+    leftHints.push(hints);
   }
-  return {topHints, leftHints}
+  return { topHints, leftHints };
+}
+
+
+function updateGameField(puzzleName) {
+  gameField.innerHTML = "";
+  leftPanel.innerHTML = "";
+  topPanel.innerHTML = "";
+
+  currentPuzzle = puzzles[puzzleName];
+  currentSize = currentPuzzle.length;
+  console.log(currentSize);
+  userMatrix = Array.from({ length: currentSize }, () =>
+    Array(currentSize).fill(0)
+  );
+  const { topHints, leftHints } = renderHints(currentPuzzle);
+  // render top hints
+  topHints.forEach((hint) => {
+    const topColumns = createItem("div", "column");
+    hint.forEach((number) => {
+      const hintItem = createItem("div", "hint", number);
+      topColumns.append(hintItem);
+    });
+    topPanel.append(topColumns);
+  });
+
+  // render left hints
+  leftHints.forEach((hint) => {
+    const leftRow = createItem("div", "row");
+    hint.forEach((number) => {
+      const hintItem = createItem("div", "hint", number);
+      leftRow.append(hintItem);
+    });
+    leftPanel.append(leftRow);
+  });
+  // render game field
+  for (let i = 0; i < currentSize; i += 1) {
+    const rowField = createItem("div", "row-field");
+    for (let j = 0; j < currentSize; j += 1) {
+      const newRowItems = createItem("div", "row-Items");
+      newRowItems.setAttribute("id", `${i}-${j}`);
+      rowField.append(newRowItems);
+    }
+    gameField.append(rowField);
+  }
 }
