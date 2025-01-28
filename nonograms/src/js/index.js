@@ -14,13 +14,11 @@ const header = createItem("div", "header");
 container.append(header);
 
 // Name puzzle
-let chapter = "text";
-const description = createItem("span", "description", `${chapter}`);
+const description = createItem("span", "description");
 
 // Timer start game
-let time = "00 : 00";
-const timer = createItem("span", "timer", `${time}`);
-header.append(description, timer);
+const timer = createItem("span", "timer", '00 : 00');
+header.append(timer);
 
 // Main app field
 const main = createItem("div", "main");
@@ -140,8 +138,9 @@ function renderList(list) {
     listContainer.append(listItem);
   });
 }
-updateGameField('Dog')
-renderList(listEasy, 5);
+squareField.append((description.textContent = "Dog"));
+updateGameField("Dog");
+renderList(listEasy);
 
 levelContainer.append(...levelGame);
 modalContainer.append(modalTittle, levelContainer, buttonClose, listContainer);
@@ -190,15 +189,19 @@ function renderHints(matrix) {
   return { topHints, leftHints };
 }
 
-
+// Update field
 function updateGameField(puzzleName) {
   gameField.innerHTML = "";
   leftPanel.innerHTML = "";
   topPanel.innerHTML = "";
+  squareField.innerHTML = "";
 
+  description.textContent = puzzleName;
+  squareField.append(description.textContent);
   currentPuzzle = puzzles[puzzleName];
   currentSize = currentPuzzle.length;
   console.log(currentSize);
+
   userMatrix = Array.from({ length: currentSize }, () =>
     Array(currentSize).fill(0)
   );
@@ -227,9 +230,48 @@ function updateGameField(puzzleName) {
     const rowField = createItem("div", "row-field");
     for (let j = 0; j < currentSize; j += 1) {
       const newRowItems = createItem("div", "row-Items");
-      newRowItems.setAttribute("id", `${i}-${j}`);
+      newRowItems.setAttribute("data-id", `${i}-${j}`);
+
+      newRowItems.addEventListener("click", () => {
+        if (newRowItems.classList.contains("cross")) return;
+        newRowItems.classList.toggle("filled");
+        userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
+
+        setTimeout(() => {
+          checkResult();
+        }, 0);
+      });
+
+      newRowItems.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        if (newRowItems.classList.contains("filled")) return;
+        newRowItems.classList.toggle("cross");
+      });
+
       rowField.append(newRowItems);
     }
     gameField.append(rowField);
+  }
+}
+
+function checkResult() {
+  if (JSON.stringify(userMatrix) === JSON.stringify(currentPuzzle)) {
+    const modalBackground = createItem("div", "modal-background");
+    modalBackground.classList.remove("none");
+    const modalContainer = createItem("div", "modal-container");
+    const modalTittle = createItem(
+      "h2",
+      "title-2",
+      "Great! You have solved the nonogram!"
+    );
+    const buttonClose = createItem("button", "button", "Close");
+    page.append(modalBackground);
+    modalBackground.append(modalContainer);
+    modalContainer.append(modalTittle, buttonClose);
+
+    buttonClose.addEventListener("click", () => {
+      modalBackground.remove()
+      // modalBackground.classList.add("none");
+    });
   }
 }
