@@ -1,3 +1,4 @@
+import { createTimer, startTimer, stopTimer, getPastTime, isTimerRunning } from './timer.js'
 import { createItem } from "./element.js";
 import { puzzles } from "./puzzles.js";
 
@@ -15,10 +16,8 @@ container.append(header);
 
 // Name puzzle
 const description = createItem("span", "description");
-
-// Timer start game
-const timer = createItem("span", "timer", '00 : 00');
-header.append(timer);
+let timer;
+timer = createTimer(header);
 
 // Main app field
 const main = createItem("div", "main");
@@ -139,6 +138,7 @@ function renderList(list) {
   });
 }
 squareField.append((description.textContent = "Dog"));
+
 updateGameField("Dog");
 renderList(listEasy);
 
@@ -233,6 +233,7 @@ function updateGameField(puzzleName) {
       newRowItems.setAttribute("data-id", `${i}-${j}`);
 
       newRowItems.addEventListener("click", () => {
+        if (!isTimerRunning) startTimer(timer);
         if (newRowItems.classList.contains("cross")) return;
         newRowItems.classList.toggle("filled");
         userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
@@ -256,13 +257,16 @@ function updateGameField(puzzleName) {
 
 function checkResult() {
   if (JSON.stringify(userMatrix) === JSON.stringify(currentPuzzle)) {
+
+    stopTimer();
+
     const modalBackground = createItem("div", "modal-background");
     modalBackground.classList.remove("none");
     const modalContainer = createItem("div", "modal-container");
     const modalTittle = createItem(
       "h2",
       "title-2",
-      "Great! You have solved the nonogram!"
+      `Great! You have solved the nonogram ${getPastTime()}!`
     );
     const buttonClose = createItem("button", "button", "Close");
     page.append(modalBackground);
