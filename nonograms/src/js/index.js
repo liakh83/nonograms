@@ -1,4 +1,11 @@
-import { createTimer, startTimer, stopTimer, getPastTime, isTimerRunning, resetTimer } from './timer.js'
+import {
+  createTimer,
+  startTimer,
+  stopTimer,
+  getPastTime,
+  isTimerRunning,
+  resetTimer,
+} from "./timer.js";
 import { createItem } from "./element.js";
 import { puzzles } from "./puzzles.js";
 
@@ -42,6 +49,7 @@ bottomArea.append(leftPanel, gameField);
 let currentPuzzle = [];
 let userMatrix = [];
 let currentSize = 5;
+let gameStop = false;
 
 // Menu Buttons
 const nameBtn = [
@@ -106,6 +114,15 @@ levelGame.forEach((button) => {
   });
 });
 
+// Start random game
+menuBtn[1].addEventListener("click", () => {
+  const i = Math.floor(Math.random() * 15);
+  const nameArr = [...listEasy, ...listMedium, ...listHard];
+  const puzzleName = nameArr[i];
+  updateGameField(puzzleName)
+  // console.log(puzzleName, i, nameArr);
+});
+
 // Open modal
 const levelBtn = menuBtn[0];
 levelBtn.addEventListener("click", () => {
@@ -130,6 +147,7 @@ function renderList(list) {
       items.forEach((item) => item.classList.remove("list-item-active"));
       listItem.classList.add("list-item-active");
       let puzzleName = listItem.textContent;
+      gameStop = false;
       resetTimer(timer);
       updateGameField(puzzleName);
       console.log(puzzleName);
@@ -199,7 +217,7 @@ function updateGameField(puzzleName) {
   squareField.append(description.textContent);
   currentPuzzle = puzzles[puzzleName];
   currentSize = currentPuzzle.length;
-  console.log(currentSize);
+  // console.log(currentSize);
 
   userMatrix = Array.from({ length: currentSize }, () =>
     Array(currentSize).fill(0)
@@ -232,6 +250,7 @@ function updateGameField(puzzleName) {
       newRowItems.setAttribute("data-id", `${i}-${j}`);
 
       newRowItems.addEventListener("click", () => {
+        if (gameStop) return;
         if (!isTimerRunning) startTimer(timer);
         if (newRowItems.classList.contains("cross")) return;
         newRowItems.classList.toggle("filled");
@@ -243,6 +262,7 @@ function updateGameField(puzzleName) {
       });
 
       newRowItems.addEventListener("contextmenu", (event) => {
+        if (gameStop) return;
         event.preventDefault();
         if (newRowItems.classList.contains("filled")) return;
         newRowItems.classList.toggle("cross");
@@ -256,7 +276,7 @@ function updateGameField(puzzleName) {
 
 function checkResult() {
   if (JSON.stringify(userMatrix) === JSON.stringify(currentPuzzle)) {
-
+    gameStop = true;
     stopTimer();
 
     const modalBackground = createItem("div", "modal-background");
@@ -273,7 +293,7 @@ function checkResult() {
     modalContainer.append(modalTittle, buttonClose);
 
     buttonClose.addEventListener("click", () => {
-      modalBackground.remove()
+      modalBackground.remove();
       // modalBackground.classList.add("none");
     });
   }
