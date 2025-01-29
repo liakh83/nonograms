@@ -1,4 +1,4 @@
-import { createTimer, startTimer, stopTimer, getPastTime, isTimerRunning } from './timer.js'
+import { createTimer, startTimer, stopTimer, getPastTime, isTimerRunning, resetTimer } from './timer.js'
 import { createItem } from "./element.js";
 import { puzzles } from "./puzzles.js";
 
@@ -130,7 +130,7 @@ function renderList(list) {
       items.forEach((item) => item.classList.remove("list-item-active"));
       listItem.classList.add("list-item-active");
       let puzzleName = listItem.textContent;
-
+      resetTimer(timer);
       updateGameField(puzzleName);
       console.log(puzzleName);
     });
@@ -195,7 +195,6 @@ function updateGameField(puzzleName) {
   leftPanel.innerHTML = "";
   topPanel.innerHTML = "";
   squareField.innerHTML = "";
-
   description.textContent = puzzleName;
   squareField.append(description.textContent);
   currentPuzzle = puzzles[puzzleName];
@@ -266,7 +265,7 @@ function checkResult() {
     const modalTittle = createItem(
       "h2",
       "title-2",
-      `Great! You have solved the nonogram ${getPastTime()}!`
+      `Great! You have solved the nonogram in ${getPastTime()}!`
     );
     const buttonClose = createItem("button", "button", "Close");
     page.append(modalBackground);

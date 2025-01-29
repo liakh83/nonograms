@@ -24,6 +24,12 @@ export function stopTimer() {
   isTimerRunning = false;
 }
 
+export function resetTimer(timer) {
+  pastTime = 0;
+  isTimerRunning = false;
+  timer.textContent = "00 : 00"
+}
+
 export function createTimer(container) {
   const timer = createItem("span", "timer", "00 : 00");
   container.append(timer);
@@ -31,10 +37,6 @@ export function createTimer(container) {
 }
 
 export function getPastTime() {
-  const minute = Math.floor(pastTime / 60)
-    .toString()
-    .padStart(2, "0");
-  const second = (pastTime % 60).toString().padStart(2, "0");
-
-  return `${minute}:${second}`;
+  const second = pastTime;
+  return `${second} seconds`;
 }
