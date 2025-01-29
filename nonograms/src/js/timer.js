@@ -27,11 +27,12 @@ export function stopTimer() {
 export function resetTimer(timer) {
   pastTime = 0;
   isTimerRunning = false;
-  timer.textContent = "00 : 00"
+  timer.textContent = "00:00"
+  clearInterval(timeInterval)
 }
 
 export function createTimer(container) {
-  const timer = createItem("span", "timer", "00 : 00");
+  const timer = createItem("span", "timer", "00:00");
   container.append(timer);
   return timer;
 }

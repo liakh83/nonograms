@@ -50,6 +50,7 @@ let currentPuzzle = [];
 let userMatrix = [];
 let currentSize = 5;
 let gameStop = false;
+let puzzleName = "Smile";
 
 // Menu Buttons
 const nameBtn = [
@@ -58,7 +59,7 @@ const nameBtn = [
   "Score",
   "Save game",
   "Continue game",
-  "Reset",
+  "Reset game",
   "Solution",
 ];
 
@@ -118,8 +119,10 @@ levelGame.forEach((button) => {
 menuBtn[1].addEventListener("click", () => {
   const i = Math.floor(Math.random() * 15);
   const nameArr = [...listEasy, ...listMedium, ...listHard];
-  const puzzleName = nameArr[i];
-  updateGameField(puzzleName)
+  const currentPuzzleName = nameArr[i];
+  gameStop = false;
+  resetTimer(timer);
+  updateGameField(currentPuzzleName);
   // console.log(puzzleName, i, nameArr);
 });
 
@@ -146,18 +149,30 @@ function renderList(list) {
       const items = document.querySelectorAll(".list-item");
       items.forEach((item) => item.classList.remove("list-item-active"));
       listItem.classList.add("list-item-active");
-      let puzzleName = listItem.textContent;
+      
+      puzzleName = listItem.textContent;
       gameStop = false;
       resetTimer(timer);
       updateGameField(puzzleName);
-      console.log(puzzleName);
+      // console.log(puzzleName);
     });
     listContainer.append(listItem);
   });
 }
-squareField.append((description.textContent = "Dog"));
 
-updateGameField("Dog");
+// reset game
+menuBtn[5].addEventListener("click", () => {
+  gameStop = false;
+  resetTimer(timer);
+  userMatrix = userMatrix.map((row) => row.map(() => 0));
+  document.querySelectorAll(".row-Items").forEach((cell) => {
+    cell.classList.remove("filled", "cross");
+  });
+});
+
+squareField.append((description.textContent = puzzleName));
+
+updateGameField(puzzleName);
 renderList(listEasy);
 
 levelContainer.append(...levelGame);
@@ -242,6 +257,7 @@ function updateGameField(puzzleName) {
     });
     leftPanel.append(leftRow);
   });
+
   // render game field
   for (let i = 0; i < currentSize; i += 1) {
     const rowField = createItem("div", "row-field");
@@ -294,7 +310,6 @@ function checkResult() {
 
     buttonClose.addEventListener("click", () => {
       modalBackground.remove();
-      // modalBackground.classList.add("none");
     });
   }
 }
