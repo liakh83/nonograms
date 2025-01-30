@@ -6,6 +6,7 @@ import {
   isTimerRunning,
   resetTimer,
 } from "./timer.js";
+import { soundElement, soundPlay, toggleSound } from "./sound-effects.js";
 import { createItem } from "./element.js";
 import { puzzles } from "./puzzles.js";
 
@@ -149,7 +150,7 @@ function renderList(list) {
       const items = document.querySelectorAll(".list-item");
       items.forEach((item) => item.classList.remove("list-item-active"));
       listItem.classList.add("list-item-active");
-      
+
       puzzleName = listItem.textContent;
       gameStop = false;
       resetTimer(timer);
@@ -179,7 +180,23 @@ levelContainer.append(...levelGame);
 modalContainer.append(modalTittle, levelContainer, buttonClose, listContainer);
 modalBackground.append(modalContainer);
 
-menu.append(...menuBtn);
+const settings = createItem("div", "settings");
+const soundBtn = soundElement(settings);
+
+soundBtn.addEventListener("click", (event) => {
+  toggleSound();
+  if (soundBtn.classList.contains("volume-active")) {
+    soundBtn.classList.remove("volume-active");
+    soundBtn.classList.add("volume-none");
+  } else {
+    soundBtn.classList.add("volume-active");
+    soundBtn.classList.remove("volume-none");
+  }
+
+  console.log(event.target);
+});
+
+menu.append(...menuBtn, settings);
 page.append(container, menu, modalBackground);
 
 function renderHints(matrix) {
@@ -271,7 +288,11 @@ function updateGameField(puzzleName) {
         if (newRowItems.classList.contains("cross")) return;
         newRowItems.classList.toggle("filled");
         userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
-
+        if (newRowItems.classList.contains("filled")) {
+          soundPlay("press-cell.mp3");
+        } else {
+          soundPlay("delete-cell.mp3");
+        }
         setTimeout(() => {
           checkResult();
         }, 0);
@@ -282,6 +303,11 @@ function updateGameField(puzzleName) {
         event.preventDefault();
         if (newRowItems.classList.contains("filled")) return;
         newRowItems.classList.toggle("cross");
+        if (newRowItems.classList.contains("cross")) {
+          soundPlay("cross.mp3");
+        } else {
+          soundPlay("delete-cell.mp3");
+        }
       });
 
       rowField.append(newRowItems);
@@ -292,6 +318,7 @@ function updateGameField(puzzleName) {
 
 function checkResult() {
   if (JSON.stringify(userMatrix) === JSON.stringify(currentPuzzle)) {
+    soundPlay("you-win.mp3");
     gameStop = true;
     stopTimer();
 

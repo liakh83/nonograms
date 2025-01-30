@@ -14,7 +14,7 @@
   --text-color: #000;
   --color-primary: rgba(255, 255, 190, 0.8);
   --modal-background: rgba(0, 0, 0, 0.6);
-  --cell-filled:#000;
+  --cell-filled: #000;
 }
 
 .dark-mode {
@@ -247,6 +247,38 @@ li {
 .cross {
   background: url(../../assets/images/modal/close.svg) center;
   background-size: cover;
+}
+
+.settings {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-around;
+  padding: 5px;
+}
+
+.sound-btn {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.volume-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  color: #fff;
+}
+
+.volume-active {
+  background: url(../../assets/images/volume/volume.svg) center no-repeat;
+  background-size: contain;
+}
+
+.volume-none {
+  background: url(../../assets/images/volume/volume1.svg) center no-repeat;
+  background-size: contain;
 }
 
 @media (hover: hover) {
