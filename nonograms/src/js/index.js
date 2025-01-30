@@ -166,7 +166,7 @@ menuBtn[5].addEventListener("click", () => {
   gameStop = false;
   resetTimer(timer);
   userMatrix = userMatrix.map((row) => row.map(() => 0));
-  document.querySelectorAll(".row-Items").forEach((cell) => {
+  document.querySelectorAll(".row-items").forEach((cell) => {
     cell.classList.remove("filled", "cross");
   });
 });
@@ -279,7 +279,7 @@ function updateGameField(puzzleName) {
   for (let i = 0; i < currentSize; i += 1) {
     const rowField = createItem("div", "row-field");
     for (let j = 0; j < currentSize; j += 1) {
-      const newRowItems = createItem("div", "row-Items");
+      const newRowItems = createItem("div", "row-items");
       newRowItems.setAttribute("data-id", `${i}-${j}`);
 
       newRowItems.addEventListener("click", () => {
@@ -297,6 +297,8 @@ function updateGameField(puzzleName) {
           checkResult();
         }, 0);
       });
+
+      console.log(userMatrix);
 
       newRowItems.addEventListener("contextmenu", (event) => {
         if (gameStop) return;
@@ -340,3 +342,57 @@ function checkResult() {
     });
   }
 }
+
+function saveGame() {
+  const crossMatrix = userMatrix.map((row, i) =>
+    row.map((_, j) => {
+      const cellItem = document.querySelector(`[data-id ="${i}-${j}"]`);
+      return cellItem.classList.contains("cross");
+    })
+  );
+
+  const gameData = {
+    crossMatrix,
+    gameStop,
+    userMatrix,
+    puzzleName,
+    time: getPastTime,
+  };
+  localStorage.setItem("currentGameSave", JSON.stringify(gameData));
+}
+
+// Save game
+menuBtn[3].addEventListener("click", () => saveGame());
+
+function loadGame() {
+  const saveData = localStorage.getItem("currentGameSave");
+  if (!saveData) return;
+
+  const {
+    crossMatrix,
+    gameStop: saveGameStop,
+    userMatrix: saveUserMatrix,
+    puzzleName: savePuzzleName,
+    time,
+  } = JSON.parse(saveData);
+
+  puzzleName = savePuzzleName;
+  userMatrix = saveUserMatrix;
+  gameStop = saveGameStop;
+
+  updateGameField(puzzleName);
+
+  document.querySelectorAll('.row-items').forEach((cell) => {
+    const [i, j] = cell.dataset.id.split('').map(Number)
+    if(userMatrix[i][j] === 1) {
+      cell.classList.add('filled')
+    }
+    if(crossMatrix[i][j]) {
+      cell.classList.add('cross')
+    }
+  })
+  resetTimer(timer)
+  startTimer(timer, time)
+}
+
+menuBtn[4].addEventListener('click', () => loadGame())
