@@ -1,10 +1,17 @@
 import { createItem } from "./element.js";
 let timeInterval;
-let pastTime = 0;
+ let pastTime = 0;
 export let isTimerRunning = false;
 
+export function setPastTime(time) {
+  pastTime = time;
+  // console.log(`inside function setPast ${pastTime}`)
+return pastTime;
+}
 export function updateTimer(timer) {
+  // console.log(`inside function updateTimer ${pastTime}`)
   pastTime += 1;
+  // console.log(pastTime);
   const minute = Math.floor(pastTime / 60)
     .toString()
     .padStart(2, "0");
@@ -22,13 +29,19 @@ export function startTimer(timer) {
 export function stopTimer() {
   clearInterval(timeInterval);
   isTimerRunning = false;
+
+}
+
+export function resetSaveGameTimer() {
+  isTimerRunning = false;
+  clearInterval(timeInterval);
 }
 
 export function resetTimer(timer) {
   pastTime = 0;
   isTimerRunning = false;
-  timer.textContent = "00:00"
-  clearInterval(timeInterval)
+  timer.textContent = "00:00";
+  clearInterval(timeInterval);
 }
 
 export function createTimer(container) {
@@ -39,5 +52,5 @@ export function createTimer(container) {
 
 export function getPastTime() {
   const second = pastTime;
-  return `${second} seconds`;
+  return second;
 }

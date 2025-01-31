@@ -5,6 +5,9 @@ import {
   getPastTime,
   isTimerRunning,
   resetTimer,
+  setPastTime,
+  updateTimer,
+  resetSaveGameTimer,
 } from "./timer.js";
 import { soundElement, soundPlay, toggleSound } from "./sound-effects.js";
 import { createItem } from "./element.js";
@@ -192,8 +195,6 @@ soundBtn.addEventListener("click", (event) => {
     soundBtn.classList.add("volume-active");
     soundBtn.classList.remove("volume-none");
   }
-
-  console.log(event.target);
 });
 
 menu.append(...menuBtn, settings);
@@ -298,8 +299,6 @@ function updateGameField(puzzleName) {
         }, 0);
       });
 
-      console.log(userMatrix);
-
       newRowItems.addEventListener("contextmenu", (event) => {
         if (gameStop) return;
         event.preventDefault();
@@ -330,7 +329,7 @@ function checkResult() {
     const modalTittle = createItem(
       "h2",
       "title-2",
-      `Great! You have solved the nonogram in ${getPastTime()}!`
+      `Great! You have solved the nonogram in ${getPastTime()} seconds!`
     );
     const buttonClose = createItem("button", "button", "Close");
     page.append(modalBackground);
@@ -356,7 +355,7 @@ function saveGame() {
     gameStop,
     userMatrix,
     puzzleName,
-    time: getPastTime,
+    time: getPastTime(),
   };
   localStorage.setItem("currentGameSave", JSON.stringify(gameData));
 }
@@ -376,23 +375,32 @@ function loadGame() {
     time,
   } = JSON.parse(saveData);
 
+  //  console.log(`time: ${time}`);
   puzzleName = savePuzzleName;
-  userMatrix = saveUserMatrix;
   gameStop = saveGameStop;
 
   updateGameField(puzzleName);
+  userMatrix = saveUserMatrix;
 
-  document.querySelectorAll('.row-items').forEach((cell) => {
-    const [i, j] = cell.dataset.id.split('').map(Number)
-    if(userMatrix[i][j] === 1) {
-      cell.classList.add('filled')
+  document.querySelectorAll(".row-items").forEach((cell) => {
+    const [i, j] = cell.dataset.id.split("-").map(Number);
+    if (userMatrix[i][j] === 1) {
+      // console.log(`userMatrix : ${userMatrix[i][j]}`);
+      cell.classList.add("filled");
     }
-    if(crossMatrix[i][j]) {
-      cell.classList.add('cross')
+    if (crossMatrix[i][j]) {
+      cell.classList.add("cross");
     }
-  })
-  resetTimer(timer)
-  startTimer(timer, time)
+  });
+  let numTime = Number(time);
+  // console.log(`numTime ${numTime}`);
+  // pastTime = numTime
+  setPastTime(numTime);
+  resetSaveGameTimer(timer);
+  updateTimer(timer);
+  
+  startTimer(timer);
 }
 
-menuBtn[4].addEventListener('click', () => loadGame())
+// Continue save game
+menuBtn[4].addEventListener("click", () => loadGame());
