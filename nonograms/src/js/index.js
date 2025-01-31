@@ -393,14 +393,24 @@ function loadGame() {
     }
   });
   let numTime = Number(time);
-  // console.log(`numTime ${numTime}`);
-  // pastTime = numTime
   setPastTime(numTime);
   resetSaveGameTimer(timer);
   updateTimer(timer);
-  
-  startTimer(timer);
 }
 
 // Continue save game
 menuBtn[4].addEventListener("click", () => loadGame());
+
+menuBtn[6].addEventListener("click", () => {
+  gameStop = true;
+  document.querySelectorAll(".row-items").forEach((cell) => {
+    const [i, j] = cell.dataset.id.split("-").map(Number);
+    if (currentPuzzle[i][j] === 1) {
+      cell.classList.add("filled");
+      cell.classList.remove("cross");
+    } else {
+      cell.classList.remove("filled");
+      cell.classList.remove("cross");
+    }
+  });
+});
