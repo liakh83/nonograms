@@ -414,3 +414,20 @@ menuBtn[6].addEventListener("click", () => {
     }
   });
 });
+
+function saveScore() {
+  const scoreResult = JSON.parse(localStorage.getItem("gameScore")) || [];
+  const newScoreResult = {
+    puzzle: puzzleName,
+    time: getPastTime(),
+  }
+
+  scoreResult.push(newScoreResult);
+  scoreResult.sort((a, b) => a.time - b.time)
+   const newScore = scoreResult.slice(0, 5)
+
+  localStorage.setItem("gameScore", JSON.stringify(newScore))
+
+}
+
+saveScore()
