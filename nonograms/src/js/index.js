@@ -322,7 +322,7 @@ function checkResult() {
     soundPlay("you-win.mp3");
     gameStop = true;
     stopTimer();
-
+    saveScore();
     const modalBackground = createItem("div", "modal-background");
     modalBackground.classList.remove("none");
     const modalContainer = createItem("div", "modal-container");
@@ -401,6 +401,7 @@ function loadGame() {
 // Continue save game
 menuBtn[4].addEventListener("click", () => loadGame());
 
+// Render solution
 menuBtn[6].addEventListener("click", () => {
   gameStop = true;
   document.querySelectorAll(".row-items").forEach((cell) => {
@@ -414,20 +415,61 @@ menuBtn[6].addEventListener("click", () => {
     }
   });
 });
-
+const difficulty = puzzles[puzzleName].length
+console.log(difficulty)
+// Save score 5 games
 function saveScore() {
+  const difficulty = puzzles[puzzleName].length
+  console.log(difficulty)
   const scoreResult = JSON.parse(localStorage.getItem("gameScore")) || [];
   const newScoreResult = {
+    level: difficulty,
     puzzle: puzzleName,
     time: getPastTime(),
-  }
+  };
 
   scoreResult.push(newScoreResult);
-  scoreResult.sort((a, b) => a.time - b.time)
-   const newScore = scoreResult.slice(0, 5)
-
-  localStorage.setItem("gameScore", JSON.stringify(newScore))
-
+  scoreResult.sort((a, b) => a.time - b.time);
+  const newScore = scoreResult.slice(0, 5);
+  localStorage.setItem("gameScore", JSON.stringify(newScore));
 }
 
-saveScore()
+// render list score
+const scoreBackground = createItem("div", "modal-background");
+scoreBackground.classList.add("none");
+const scoreContainer = createItem("div", "modal-container");
+const scoreTittle = createItem("h2", "title-2", "Score last 5 game");
+const scoreContent = createItem("div", "content");
+const btnScoreClose = createItem("button", "button", "Close");
+page.append(scoreBackground);
+scoreBackground.append(scoreContainer);
+scoreContainer.append(scoreTittle, scoreContent, btnScoreClose);
+
+// Render saved 5 game
+function renderScore() {
+  const renderResult = JSON.parse(localStorage.getItem("gameScore")) || [];
+  (scoreContent.innerHTML = ""),
+    renderResult.forEach((result) => {
+      const scoreItem = createItem("div", "score-item");
+      let difficult;
+      if(result.level === 5){
+        difficult = "Easy"
+      } else if (result.level === 10) {
+        difficult = "Medium"
+      } else if (result.level === 15) {
+         difficult = "Hard"
+      }
+      scoreItem.textContent = `${result.puzzle} - ${difficult} - ${result.time} sec`;
+      scoreContent.append(scoreItem);
+    });
+}
+// Open modal score
+btnScoreClose.addEventListener("click", () => {
+  scoreBackground.classList.add("none");
+});
+
+// Close modal score
+menuBtn[2].addEventListener("click", () => {
+  scoreBackground.classList.remove("none");
+  renderScore();
+});
