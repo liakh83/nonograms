@@ -18,6 +18,15 @@ document.body.append(page);
 
 const container = createItem("div", "container");
 const menu = createItem("div", "menu");
+const burgerMenu = createItem("div", "burger-menu");
+const burgerItem = createItem("span", "burger-item");
+burgerMenu.append(burgerItem);
+menu.append(burgerMenu);
+
+burgerMenu.addEventListener("click", () => {
+  burgerMenu.classList.toggle("active");
+  menu.classList.toggle("active");
+});
 
 const title = createItem("h1", "title", "Nonograms");
 container.append(title);
@@ -37,18 +46,12 @@ const mainArea = createItem("div", "main-area");
 container.append(main);
 main.append(mainArea);
 
-const topArea = createItem("div", "top-area");
-const bottomArea = createItem("div", "bottom-area");
-mainArea.append(topArea, bottomArea);
-
 // Create field for puzzle
 const squareField = createItem("div", "square-field");
 const leftPanel = createItem("div", "left-panel");
 const topPanel = createItem("div", "top-panel");
 const gameField = createItem("div", "game-field");
-
-topArea.append(squareField, topPanel);
-bottomArea.append(leftPanel, gameField);
+mainArea.append(squareField, gameField, leftPanel, topPanel);
 
 let currentPuzzle = [];
 let userMatrix = [];
@@ -196,6 +199,8 @@ soundBtn.addEventListener("click", (event) => {
     soundBtn.classList.remove("volume-none");
   }
 });
+
+
 
 menu.append(...menuBtn, settings);
 page.append(container, menu, modalBackground);
@@ -415,15 +420,13 @@ menuBtn[6].addEventListener("click", () => {
     }
   });
 });
-const difficulty = puzzles[puzzleName].length
-console.log(difficulty)
+
 // Save score 5 games
 function saveScore() {
-  const difficulty = puzzles[puzzleName].length
-  console.log(difficulty)
+  const difficult = puzzles[puzzleName].length;
   const scoreResult = JSON.parse(localStorage.getItem("gameScore")) || [];
   const newScoreResult = {
-    level: difficulty,
+    level: difficult,
     puzzle: puzzleName,
     time: getPastTime(),
   };
@@ -452,12 +455,12 @@ function renderScore() {
     renderResult.forEach((result) => {
       const scoreItem = createItem("div", "score-item");
       let difficult;
-      if(result.level === 5){
-        difficult = "Easy"
+      if (result.level === 5) {
+        difficult = "Easy";
       } else if (result.level === 10) {
-        difficult = "Medium"
+        difficult = "Medium";
       } else if (result.level === 15) {
-         difficult = "Hard"
+        difficult = "Hard";
       }
       scoreItem.textContent = `${result.puzzle} - ${difficult} - ${result.time} sec`;
       scoreContent.append(scoreItem);
