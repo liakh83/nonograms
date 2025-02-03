@@ -61,7 +61,7 @@ let puzzleName = "Smile";
 
 // Menu Buttons
 const nameBtn = [
-  "level",
+  "Level",
   "Random game",
   "Score",
   "Save game",
@@ -200,7 +200,22 @@ soundBtn.addEventListener("click", (event) => {
   }
 });
 
+// Change mode dark or light
+const mode = createItem("button", "button-mode");
+mode.classList.add("img-light-mode", "img-container");
 
+settings.append(mode);
+mode.addEventListener("click", () => {
+  if (mode.classList.contains("img-light-mode")) {
+    mode.classList.remove("img-light-mode");
+    mode.classList.add("img-dark-mode");
+    document.body.classList.add("dark-mode")
+  } else {
+    mode.classList.add("img-light-mode");
+    mode.classList.remove("img-dark-mode");
+    document.body.classList.remove("dark-mode")
+  }
+});
 
 menu.append(...menuBtn, settings);
 page.append(container, menu, modalBackground);

@@ -14,7 +14,7 @@ export function toggleSound() {
 
 export function soundElement(container) {
   const soundBtn = createItem("button", "button");
-  soundBtn.classList.add("sound-btn", "volume-img", "volume-active");
+  soundBtn.classList.add("sound-btn", "img-container", "volume-active");
   container.append(soundBtn);
   return soundBtn;
 }
