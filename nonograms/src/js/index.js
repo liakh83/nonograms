@@ -189,7 +189,7 @@ modalBackground.append(modalContainer);
 const settings = createItem("div", "settings");
 const soundBtn = soundElement(settings);
 
-soundBtn.addEventListener("click", (event) => {
+soundBtn.addEventListener("click", () => {
   toggleSound();
   if (soundBtn.classList.contains("volume-active")) {
     soundBtn.classList.remove("volume-active");
@@ -343,6 +343,7 @@ function checkResult() {
     gameStop = true;
     stopTimer();
     saveScore();
+    renderScore()
     const modalBackground = createItem("div", "modal-background");
     modalBackground.classList.remove("none");
     const modalContainer = createItem("div", "modal-container");
@@ -416,6 +417,7 @@ function loadGame() {
   setPastTime(numTime);
   resetSaveGameTimer(timer);
   updateTimer(timer);
+  renderScore()
 }
 
 // Continue save game
@@ -445,11 +447,15 @@ function saveScore() {
     puzzle: puzzleName,
     time: getPastTime(),
   };
-
+  if (scoreResult.length >= 5) {
+    scoreResult.shift();
+  }
+  // console.log("Before", scoreResult)
   scoreResult.push(newScoreResult);
+  // console.log("After", scoreResult)
   scoreResult.sort((a, b) => a.time - b.time);
-  const newScore = scoreResult.slice(0, 5);
-  localStorage.setItem("gameScore", JSON.stringify(newScore));
+  localStorage.setItem("gameScore", JSON.stringify(scoreResult));
+  renderScore();
 }
 
 // render list score
@@ -466,7 +472,9 @@ scoreContainer.append(scoreTittle, scoreContent, btnScoreClose);
 // Render saved 5 game
 function renderScore() {
   const renderResult = JSON.parse(localStorage.getItem("gameScore")) || [];
+  // console.log("Rendering scores:", renderResult);
   scoreContent.innerHTML = "";
+
   renderResult.forEach((result) => {
     const scoreItem = createItem("div", "score-item");
     let difficult;
@@ -481,12 +489,12 @@ function renderScore() {
     scoreContent.append(scoreItem);
   });
 }
-// Open modal score
+// Close modal score
 btnScoreClose.addEventListener("click", () => {
   scoreBackground.classList.add("none");
 });
 
-// Close modal score
+// Open modal score
 menuBtn[2].addEventListener("click", () => {
   scoreBackground.classList.remove("none");
   renderScore();
