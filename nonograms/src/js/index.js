@@ -126,10 +126,10 @@ levelGame.forEach((button) => {
 menuBtn[1].addEventListener("click", () => {
   const i = Math.floor(Math.random() * 15);
   const nameArr = [...listEasy, ...listMedium, ...listHard];
-  const currentPuzzleName = nameArr[i];
+  puzzleName = nameArr[i];
   gameStop = false;
   resetTimer(timer);
-  updateGameField(currentPuzzleName);
+  updateGameField(puzzleName);
   // console.log(puzzleName, i, nameArr);
 });
 
@@ -209,11 +209,11 @@ mode.addEventListener("click", () => {
   if (mode.classList.contains("img-light-mode")) {
     mode.classList.remove("img-light-mode");
     mode.classList.add("img-dark-mode");
-    document.body.classList.add("dark-mode")
+    document.body.classList.add("dark-mode");
   } else {
     mode.classList.add("img-light-mode");
     mode.classList.remove("img-dark-mode");
-    document.body.classList.remove("dark-mode")
+    document.body.classList.remove("dark-mode");
   }
 });
 
@@ -466,20 +466,20 @@ scoreContainer.append(scoreTittle, scoreContent, btnScoreClose);
 // Render saved 5 game
 function renderScore() {
   const renderResult = JSON.parse(localStorage.getItem("gameScore")) || [];
-  (scoreContent.innerHTML = ""),
-    renderResult.forEach((result) => {
-      const scoreItem = createItem("div", "score-item");
-      let difficult;
-      if (result.level === 5) {
-        difficult = "Easy";
-      } else if (result.level === 10) {
-        difficult = "Medium";
-      } else if (result.level === 15) {
-        difficult = "Hard";
-      }
-      scoreItem.textContent = `${result.puzzle} - ${difficult} - ${result.time} sec`;
-      scoreContent.append(scoreItem);
-    });
+  scoreContent.innerHTML = "";
+  renderResult.forEach((result) => {
+    const scoreItem = createItem("div", "score-item");
+    let difficult;
+    if (result.level === 5) {
+      difficult = "Easy";
+    } else if (result.level === 10) {
+      difficult = "Medium";
+    } else if (result.level === 15) {
+      difficult = "Hard";
+    }
+    scoreItem.textContent = `${result.puzzle} - ${difficult} - ${result.time} sec`;
+    scoreContent.append(scoreItem);
+  });
 }
 // Open modal score
 btnScoreClose.addEventListener("click", () => {
