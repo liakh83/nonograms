@@ -330,12 +330,13 @@ li {
   background-color: var(--color-primary);
 }
 
-.filled {
-  background-color: var(--cell-filled);
-}
 .cross {
   background: url(../../assets/images/modal/close.svg) center;
   background-size: cover;
+}
+
+.filled {
+  background-color: var(--cell-filled);
 }
 
 .settings {
@@ -422,4 +423,10 @@ li {
 
 .none {
   display: none;
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: default;
 }

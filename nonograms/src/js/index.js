@@ -124,6 +124,7 @@ levelGame.forEach((button) => {
 
 // Start random game
 menuBtn[1].addEventListener("click", () => {
+  menuBtn[6].classList.remove("disabled");
   const i = Math.floor(Math.random() * 15);
   const nameArr = [...listEasy, ...listMedium, ...listHard];
   puzzleName = nameArr[i];
@@ -136,6 +137,7 @@ menuBtn[1].addEventListener("click", () => {
 // Open modal
 const levelBtn = menuBtn[0];
 levelBtn.addEventListener("click", () => {
+  menuBtn[6].classList.remove("disabled");
   modalBackground.classList.remove("none");
 });
 
@@ -169,6 +171,7 @@ function renderList(list) {
 
 // reset game
 menuBtn[5].addEventListener("click", () => {
+  menuBtn[6].classList.remove("disabled");
   gameStop = false;
   resetTimer(timer);
   userMatrix = userMatrix.map((row) => row.map(() => 0));
@@ -305,8 +308,9 @@ function updateGameField(puzzleName) {
 
       newRowItems.addEventListener("click", () => {
         if (gameStop) return;
+        menuBtn[3].classList.remove("disabled");
         if (!isTimerRunning) startTimer(timer);
-        if (newRowItems.classList.contains("cross")) return;
+        // if (newRowItems.classList.contains("cross")) return;
         newRowItems.classList.toggle("filled");
         userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
         if (newRowItems.classList.contains("filled")) {
@@ -321,8 +325,10 @@ function updateGameField(puzzleName) {
 
       newRowItems.addEventListener("contextmenu", (event) => {
         if (gameStop) return;
+        menuBtn[3].classList.remove("disabled");
         event.preventDefault();
-        if (newRowItems.classList.contains("filled")) return;
+        if (!isTimerRunning) startTimer(timer);
+        // if (newRowItems.classList.contains("filled")) return;
         newRowItems.classList.toggle("cross");
         if (newRowItems.classList.contains("cross")) {
           soundPlay("cross.mp3");
@@ -343,7 +349,16 @@ function checkResult() {
     gameStop = true;
     stopTimer();
     saveScore();
-    renderScore()
+    renderScore();
+    gameField.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+    gameField.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+    });
+    menuBtn[3].classList.add("disabled");
+    menuBtn[6].classList.add("disabled");
+
     const modalBackground = createItem("div", "modal-background");
     modalBackground.classList.remove("none");
     const modalContainer = createItem("div", "modal-container");
@@ -381,8 +396,14 @@ function saveGame() {
   localStorage.setItem("currentGameSave", JSON.stringify(gameData));
 }
 
+menuBtn[3].classList.add("disabled");
 // Save game
-menuBtn[3].addEventListener("click", () => saveGame());
+menuBtn[3].addEventListener("click", () => {
+  saveGame();
+  if (!isTimerRunning) {
+    menuBtn[3].classList.add("disabled");
+  }
+});
 
 function loadGame() {
   const saveData = localStorage.getItem("currentGameSave");
@@ -402,7 +423,7 @@ function loadGame() {
 
   updateGameField(puzzleName);
   userMatrix = saveUserMatrix;
-
+  menuBtn[3].classList.add("disabled");
   document.querySelectorAll(".row-items").forEach((cell) => {
     const [i, j] = cell.dataset.id.split("-").map(Number);
     if (userMatrix[i][j] === 1) {
@@ -417,15 +438,25 @@ function loadGame() {
   setPastTime(numTime);
   resetSaveGameTimer(timer);
   updateTimer(timer);
-  renderScore()
+  renderScore();
 }
 
 // Continue save game
-menuBtn[4].addEventListener("click", () => loadGame());
+menuBtn[4].addEventListener("click", () => {
+  menuBtn[6].classList.remove("disabled");
+  loadGame()});
 
 // Render solution
 menuBtn[6].addEventListener("click", () => {
+  gameField.addEventListener("click", (event) => {
+    event.preventDefault();
+  });
+  gameField.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+  });
+  stopTimer();
   gameStop = true;
+  menuBtn[3].classList.add("disabled");
   document.querySelectorAll(".row-items").forEach((cell) => {
     const [i, j] = cell.dataset.id.split("-").map(Number);
     if (currentPuzzle[i][j] === 1) {
