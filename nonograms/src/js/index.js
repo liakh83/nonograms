@@ -310,9 +310,13 @@ function updateGameField(puzzleName) {
         if (gameStop) return;
         menuBtn[3].classList.remove("disabled");
         if (!isTimerRunning) startTimer(timer);
-        // if (newRowItems.classList.contains("cross")) return;
+
         newRowItems.classList.toggle("filled");
         userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
+        if (newRowItems.classList.contains("cross")) {
+          newRowItems.classList.remove("cross");
+          // userMatrix[i][j] = 0;
+        }
         if (newRowItems.classList.contains("filled")) {
           soundPlay("press-cell.mp3");
         } else {
@@ -328,7 +332,9 @@ function updateGameField(puzzleName) {
         menuBtn[3].classList.remove("disabled");
         event.preventDefault();
         if (!isTimerRunning) startTimer(timer);
-        // if (newRowItems.classList.contains("filled")) return;
+        if (newRowItems.classList.contains("filled")) {
+          newRowItems.classList.remove("filled");
+        }
         newRowItems.classList.toggle("cross");
         if (newRowItems.classList.contains("cross")) {
           soundPlay("cross.mp3");
@@ -444,7 +450,8 @@ function loadGame() {
 // Continue save game
 menuBtn[4].addEventListener("click", () => {
   menuBtn[6].classList.remove("disabled");
-  loadGame()});
+  loadGame();
+});
 
 // Render solution
 menuBtn[6].addEventListener("click", () => {
@@ -470,21 +477,27 @@ menuBtn[6].addEventListener("click", () => {
 });
 
 // Save score 5 games
+let score = [];
+
 function saveScore() {
   const difficult = puzzles[puzzleName].length;
-  const scoreResult = JSON.parse(localStorage.getItem("gameScore")) || [];
+  let scoreResult = JSON.parse(localStorage.getItem("gameScore")) || [];
+  let scoreArr = JSON.parse(localStorage.getItem("score")) || [];
   const newScoreResult = {
     level: difficult,
     puzzle: puzzleName,
     time: getPastTime(),
   };
-  if (scoreResult.length >= 5) {
-    scoreResult.shift();
+  if (score.length === 0) {
+    score = scoreArr;
   }
-  // console.log("Before", scoreResult)
-  scoreResult.push(newScoreResult);
-  // console.log("After", scoreResult)
+  score.push(newScoreResult);
+  if (score.length > 5) {
+    score.shift();
+  }
+  scoreResult = [...score];
   scoreResult.sort((a, b) => a.time - b.time);
+  localStorage.setItem("score", JSON.stringify(score));
   localStorage.setItem("gameScore", JSON.stringify(scoreResult));
   renderScore();
 }
