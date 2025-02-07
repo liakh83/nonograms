@@ -315,7 +315,6 @@ function updateGameField(puzzleName) {
         userMatrix[i][j] = userMatrix[i][j] === 1 ? 0 : 1;
         if (newRowItems.classList.contains("cross")) {
           newRowItems.classList.remove("cross");
-          // userMatrix[i][j] = 0;
         }
         if (newRowItems.classList.contains("filled")) {
           soundPlay("press-cell.mp3");
@@ -337,6 +336,8 @@ function updateGameField(puzzleName) {
         }
         newRowItems.classList.toggle("cross");
         if (newRowItems.classList.contains("cross")) {
+          userMatrix[i][j] = 0;
+          // console.log(userMatrix);
           soundPlay("cross.mp3");
         } else {
           soundPlay("delete-cell.mp3");
@@ -350,6 +351,8 @@ function updateGameField(puzzleName) {
 }
 
 function checkResult() {
+  // console.log("userMatrix", userMatrix);
+  // console.log("currentPuzzle", currentPuzzle);
   if (JSON.stringify(userMatrix) === JSON.stringify(currentPuzzle)) {
     soundPlay("you-win.mp3");
     gameStop = true;
